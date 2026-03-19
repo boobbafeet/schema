@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SchemArchitect v40</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --border: #2a2a3a;
+    --accent: #ff3c3c;
+    --accent2: #ff8c00;
+    --accent3: #00d4ff;
+    --accent4: #39ff6e;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; }
+  .logo span { color: var(--accent); font-size: 18px; }
+  .logo-title { font-family: var(--sans); font-size: 22px; font-weight: 900; color: var(--text); text-transform: uppercase; letter-spacing: -1px; }
+  .badge { background: var(--accent); color: white; font-family: var(--mono); font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 2px; letter-spacing: 1px; }
+
+  /* MAIN TABS */
+  .main-tabs {
+    display: flex;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .main-tab {
+    padding: 14px 24px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    cursor: pointer;
+    border: none;
+    background: none;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .main-tab:hover { color: var(--text); }
+  .main-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  /* CONTENT */
+  .content { max-width: 1400px; margin: 0 auto; padding: 32px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* INPUTS */
+  label { font-family: var(--mono); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); display: block; margin-bottom: 6px; }
+  input, textarea, select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus { border-color: var(--accent3); }
+  input.ok { border-color: var(--accent4); }
+  input.err { border-color: var(--accent); }
+
+  /* BUTTONS */
+  .btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-red { background: var(--accent); color: white; }
+  .btn-red:hover { background: #cc2020; }
+  .btn-blue { background: var(--accent3); color: #000; }
+  .btn-blue:hover { background: #00aad4; }
+  .btn-green { background: var(--accent4); color: #000; }
+  .btn-green:hover { background: #20d44e; }
+  .btn-orange { background: var(--accent2); color: #000; }
+  .btn-orange:hover { background: #cc7000; }
+  .btn-ghost { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent3); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 768px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  /* CARD */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* CODE PREVIEW */
+  .code-box {
+    background: #05050a;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent3);
+    overflow-x: auto;
+    white-space: pre;
+    min-height: 200px;
+    max-height: 500px;
+    overflow-y: auto;
+    line-height: 1.6;
+  }
+  .code-box .k { color: #c792ea; } /* keyword */
+  .code-box .s { color: #c3e88d; } /* string */
+  .code-box .n { color: var(--accent3); } /* number */
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: var(--sans);
+    font-size: 20px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+  .section-title span { color: var(--accent); }
+
+  /* STATUS BADGE */
+  .status { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 3px; }
+  .status-ok { background: rgba(57,255,110,0.15); color: var(--accent4); border: 1px solid var(--accent4); }
+  .status-err { background: rgba(255,60,60,0.15); color: var(--accent); border: 1px solid var(--accent); }
+  .status-warn { background: rgba(255,140,0,0.15); color: var(--accent2); border: 1px solid var(--accent2); }
+
+  /* SUB TABS (Builder) */
+  .sub-tabs { display: flex; gap: 4px; margin-bottom: 24px; }
+  .sub-tab {
+    font-family: var(--mono); font-size: 9px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    padding: 8px 16px; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--muted); cursor: pointer; border-radius: 4px;
+    transition: all 0.15s;
+  }
+  .sub-tab:hover { color: var(--text); }
+  .sub-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; }
+  th { font-family: var(--mono); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 8px; text-align: left; background: var(--bg3); border-bottom: 1px solid var(--border); }
+  td { padding: 4px 6px; border-bottom: 1px solid var(--border); }
+  td input { border: 1px solid transparent; background: transparent; padding: 6px 8px; font-size: 11px; }
+  td input:focus { background: var(--bg3); border-color: var(--accent3); }
+  tr:hover td input { background: var(--bg3); }
+
+  /* ANALYSIS RESULT */
+  .analysis-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .analysis-block h4 { font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+  .schema-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    padding: 4px 10px; border-radius: 3px; margin: 3px;
+    cursor: default;
+  }
+  .chip-ok { background: rgba(57,255,110,0.1); color: var(--accent4); border: 1px solid rgba(57,255,110,0.3); }
+  .chip-miss { background: rgba(255,60,60,0.1); color: var(--accent); border: 1px solid rgba(255,60,60,0.3); }
+  .chip-warn { background: rgba(255,140,0,0.1); color: var(--accent2); border: 1px solid rgba(255,140,0,0.3); }
+
+  /* DOCS */
+  .doc-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .doc-item:hover { border-color: var(--accent3); }
+  .doc-item.open { border-color: var(--accent3); }
+  .doc-item h3 { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent3); display: flex; justify-content: space-between; align-items: center; }
+  .doc-item p { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+  .doc-fields { display: none; margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .doc-item.open .doc-fields { display: block; }
+  .field-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .field-req { color: var(--accent); font-size: 10px; font-family: var(--mono); } 
+  .field-opt { color: var(--accent4); font-size: 10px; font-family: var(--mono); }
+
+  /* EMULATOR */
+  .emu-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .emu-card h4 { font-family: var(--mono); font-size: 12px; font-weight: 700; flex: 1; }
+  .toggle {
+    width: 40px; height: 22px; background: var(--border); border-radius: 11px;
+    cursor: pointer; position: relative; transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle.on { background: var(--accent4); }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: 8px; background: white;
+    transition: transform 0.2s;
+  }
+  .toggle.on::after { transform: translateX(18px); }
+
+  /* GOOGLE PREVIEW */
+  .google-preview {
+    background: white;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: Arial, sans-serif;
+    color: #202124;
+    max-width: 600px;
+  }
+  .gp-url { font-size: 12px; color: #202124; margin-bottom: 2px; }
+  .gp-title { font-size: 20px; color: #1a0dab; margin-bottom: 4px; cursor: pointer; }
+  .gp-title:hover { text-decoration: underline; }
+  .gp-desc { font-size: 14px; color: #4d5156; line-height: 1.58; }
+  .gp-stars { color: #f4b400; font-size: 14px; }
+  .gp-price { font-size: 13px; color: #202124; }
+  .gp-crumbs { font-size: 12px; color: #4d5156; margin-bottom: 2px; }
+  .gp-crumbs span { color: #1a0dab; }
+
+  /* CAROUSEL PREVIEW */
+  .carousel { display: flex; gap: 12px; overflow-x: auto; padding: 8px 0; }
+  .carousel-item {
+    min-width: 180px; background: white; border: 1px solid #dadce0;
+    border-radius: 8px; padding: 12px; font-family: Arial, sans-serif; font-size: 12px; color: #202124;
+  }
+  .carousel-item-img { width: 100%; height: 100px; background: #f0f0f0; border-radius: 4px; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #aaa; }
+  .carousel-item-name { font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+  .carousel-item-price { font-size: 13px; color: #1a0dab; }
+  .carousel-item-stars { color: #f4b400; font-size: 11px; }
+
+  /* FLEX UTILS */
+  .flex { display: flex; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .gap-4 { gap: 16px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .flex-wrap { flex-wrap: wrap; }
+  .mb-2 { margin-bottom: 8px; }
+  .mb-3 { margin-bottom: 12px; }
+  .mb-4 { margin-bottom: 16px; }
+  .mb-6 { margin-bottom: 24px; }
+  .mt-2 { margin-top: 8px; }
+  .mt-3 { margin-top: 12px; }
+  .mt-4 { margin-top: 16px; }
+  .w-full { width: 100%; }
+  .relative { position: relative; }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; padding: 5px 10px; background: var(--bg3); border: 1px solid var(--border);
+    color: var(--muted); cursor: pointer; border-radius: 3px; transition: all 0.15s;
+  }
+  .copy-btn:hover { border-color: var(--accent3); color: var(--text); }
+
+  /* LOADING */
+  .loading { display: inline-flex; gap: 4px; align-items: center; }
+  .loading span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: bounce 0.6s infinite; }
+  .loading span:nth-child(2) { animation-delay: 0.15s; background: var(--accent2); }
+  .loading span:nth-child(3) { animation-delay: 0.3s; background: var(--accent3); }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* VALIDATION INDICATORS */
+  .val-ok::before { content: "✓ "; color: var(--accent4); }
+  .val-err::before { content: "✗ "; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="logo">Schema<span>✦</span>Architect</div>
+    <div class="logo-title">SchemArchitect <span class="badge">v40</span></div>
+  </div>
+  <div style="margin-left:auto; font-family:var(--mono); font-size:9px; color:var(--muted); text-align:right;">
+    SCHEMA.ORG GENERATOR<br>ANALIZA · BUDOWNICZY · DOCS · EMULATOR
+  </div>
+</div>
+
+<!-- MAIN TABS -->
+<div class="main-tabs">
+  <button class="main-tab active" onclick="switchMain('analiza')">🔍 Analiza Online</button>
+  <button class="main-tab" onclick="switchMain('budowniczy')">🏭 Budowniczy Schema</button>
+  <button class="main-tab" onclick="switchMain('docs')">📚 Dokumentacja</button>
+  <button class="main-tab" onclick="switchMain('emulator')">⚙️ Emulator Dynamiczny</button>
+</div>
+
+<!-- ===================== PANEL 1: ANALIZA ===================== -->
+<div class="content">
+<div id="panel-analiza" class="tab-panel active">
+  <div class="section-title">Analiza <span>Online</span></div>
+
+  <div class="grid-2 mb-4">
+    <div class="card">
+      <div class="card-title">Wklej URL do analizy</div>
+      <div class="flex gap-3 mb-4">
+        <input type="url" id="ana-url" placeholder="https://twoja-strona.pl/kategoria/produkty" style="flex:1">
+        <button class="btn btn-red" onclick="analyzeURL()" style="white-space:nowrap">ANALIZUJ STRONĘ</button>
+      </div>
+      <div id="ana-status" style="font-family:var(--mono);font-size:10px;color:var(--muted);">Wpisz URL i kliknij Analizuj</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Instrukcja</div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.7;">
+        Narzędzie pobierze stronę przez proxy CORS, przeszuka kod HTML w poszukiwaniu tagów <code style="color:var(--accent3);">&lt;script type="application/ld+json"&gt;</code> i zanalizuje znalezione schematy. Wyniki pokażą co masz, czego brakuje i jakie masz błędy.
+      </p>
+    </div>
+  </div>
+
+  <div id="ana-results" style="display:none">
+    <div class="grid-2 mb-4">
+      <div class="analysis-block">
+        <h4>✓ Znalezione schematy</h4>
+        <div id="found-chips"></div>
+      </div>
+      <div class="analysis-block">
+        <h4>❌ Brakujące rekomendacje</h4>
+        <div id="missing-chips"></div>
+      </div>
+    </div>
+    <div class="analysis-block mb-4">
+      <h4>⚠ Błędy walidacji</h4>
+      <div id="errors-list" style="font-family:var(--mono);font-size:11px;line-height:2;"></div>
+    </div>
+    <div class="analysis-block">
+      <h4>➕ Proponowane poprawki — gotowy JSON-LD do dodania</h4>
+      <div class="relative mt-2">
+        <pre id="ana-fix-code" class="code-box" style="max-height:400px;"></pre>
+        <button class="copy-btn" onclick="copyEl('ana-fix-code')">KOPIUJ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PANEL 2: BUDOWNICZY ===================== -->
+<div id="panel-budowniczy" class="tab-panel">
+  <div class="section-title">Budowniczy <span>Schema</span></div>
+
+  <div class="sub-tabs">
+    <button class="sub-tab active" onclick="switchSub('kat')">A) Kategoria</button>
+    <button class="sub-tab" onclick="switchSub('prod')">B) Produkt</button>
+    <button class="sub-tab" onclick="switchSub('blog')">C) Blog</button>
+  </div>
+
+  <!-- A: KATEGORIA -->
+  <div id="sub-kat" class="sub-panel">
+    <div class="grid-2 mb-4">
+      <div class="card">
+        <div class="card-title">Dane kategorii</div>
+        <div class="mb-3"><label>URL kategorii</label><input type="url" id="cat-url" placeholder="https://sklep.pl/rowery-gorskie" oninput="liveGen()"></div>
+        <div class="mb-3"><label>Tytuł kategorii</label><input type="text" id="cat-title" placeholder="Rowery Górskie — Sklep.pl" oninput="liveGen()"></div>
+        <div class="mb-3"><label>URL obrazka banera</label><input type="url" id="cat-img" placeholder="https://sklep.pl/banner.jpg" oninput="liveGen()"></div>
+        <div><label>Meta description</label><textarea id="cat-desc" rows="3" placeholder="Opis kategorii…" oninput="liveGen()"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Podgląd JSON-LD</div>
+        <div class="relative">
+          <pre id="preview-kat" class="code-box" style="min-height:260px;font-size:10px;"></pre>
+          <button class="copy-btn" onclick="copyEl('preview-kat')">KOPIUJ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-title">Produkty w kategorii (max 10)</div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Nazwa produktu</th><th>URL produktu</th><th>Cena PLN</th><th>Ocena</th><th>Obrazek URL</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="cat-tbody"></tbody>
+        </table>
+      </div>
+      <div class="mt-3">
+        <button class="btn btn-ghost" onclick="addCatRow()">+ DODAJ PRODUKT</button>
+      </div>
+    </div>
+
+    <div class="flex gap-3 flex-wrap">
+      <button class="btn btn-blue" onclick="liveGen()">GENERUJ JSON-LD</button>
+      <button class="btn btn-green" onclick="downloadHTML('kat')">POBIERZ HTML</button>
+      <button class="btn btn-orange" onclick="downloadJSON('kat')">POBIERZ JSON</button>
+      <button class="btn btn-ghost" onclick="saveToLib('kat')">DODAJ DO EMULATORA</button>
+    </div>
+  </div>
+
+  <!-- B: PRODUKT -->
+  <div id="sub-prod" class="sub-panel" style="display:none">
+    <div class="grid-2 mb-4">
+      <div class="card">
+        <div class="card-title">Dane produktu</div>
+        <div class="grid-3 mb-3">
+          <div><label>URL produktu</label><input type="url" id="prod-url" oninput="liveGenProd()"></div>
+          <div><label>Nazwa produktu</label><input type="text" id="prod-name" placeholder="Giant X1 29er" oninput="liveGenProd()"></div>
+          <div><label>Marka</label><input type="text" id="prod-brand" placeholder="Giant" oninput="liveGenProd()"></div>
+          <div><label>SKU / Kod</label><input type="text" id="prod-sku" placeholder="GNT-X1-2026" oninput="liveGenProd()"></div>
+          <div><label>Cena PLN</label><input type="number" id="prod-price" placeholder="2490" oninput="liveGenProd()"></div>
+          <div><label>Dostępność</label>
+            <select id="prod-avail" onchange="liveGenProd()" style="height:38px;">
+              <option value="InStock">InStock</option>
+              <option value="OutOfStock">OutOfStock</option>
+              <option value="PreOrder">PreOrder</option>
+              <option value="LimitedAvailability">LimitedAvailability</option>
+            </select>
+          </div>
+          <div><label>Ocena (1-5)</label><input type="number" step="0.1" id="prod-rate" placeholder="4.9" oninput="liveGenProd()"></div>
+          <div><label>Liczba opinii</label><input type="number" id="prod-count" placeholder="120" oninput="liveGenProd()"></div>
+          <div><label>URL obrazka</label><input type="url" id="prod-img" oninput="liveGenProd()"></div>
+        </div>
+        <div><label>Opis produktu</label><textarea id="prod-desc" rows="3" oninput="liveGenProd()"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Podgląd JSON-LD</div>
+        <div class="relative">
+          <pre id="preview-prod" class="code-box" style="min-height:400px;font-size:10px;"></pre>
+          <button class="copy-btn" onclick="copyEl('preview-prod')">KOPIUJ</button>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-3 flex-wrap">
+      <button class="btn btn-blue" onclick="liveGenProd()">GENERUJ JSON-LD</button>
+      <button class="btn btn-green" onclick="downloadHTML('prod')">POBIERZ HTML</button>
+      <button class="btn btn-orange" onclick="downloadJSON('prod')">POBIERZ JSON</button>
+      <button class="btn btn-ghost" onclick="saveToLib('prod')">DODAJ DO EMULATORA</button>
+    </div>
+  </div>
+
+  <!-- C: BLOG -->
+  <div id="sub-blog" class="sub-panel" style="display:none">
+    <div class="grid-2 mb-4">
+      <div class="card">
+        <div class="card-title">Dane wpisu blogowego</div>
+        <div class="grid-2 mb-3" style="gap:12px;">
+          <div><label>URL wpisu</label><input type="url" id="blog-url" oninput="liveGenBlog()"></div>
+          <div><label>Tytuł artykułu</label><input type="text" id="blog-title" oninput="liveGenBlog()"></div>
+          <div><label>Autor</label><input type="text" id="blog-author" value="Jan Kowalski" oninput="liveGenBlog()"></div>
+          <div><label>Data publikacji</label><input type="date" id="blog-date" oninput="liveGenBlog()"></div>
+          <div><label>Liczba słów</label><input type="number" id="blog-words" value="1500" oninput="liveGenBlog()"></div>
+          <div><label>URL obrazka</label><input type="url" id="blog-img" oninput="liveGenBlog()"></div>
+          <div><label>Wydawca (Publisher)</label><input type="text" id="blog-pub" value="Twoja Firma" oninput="liveGenBlog()"></div>
+          <div><label>URL logo wydawcy</label><input type="url" id="blog-logo" placeholder="https://twoja-firma.pl/logo.png" oninput="liveGenBlog()"></div>
+        </div>
+        <div><label>Opis / Meta description</label><textarea id="blog-desc" rows="3" oninput="liveGenBlog()"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Podgląd JSON-LD</div>
+        <div class="relative">
+          <pre id="preview-blog" class="code-box" style="min-height:400px;font-size:10px;"></pre>
+          <button class="copy-btn" onclick="copyEl('preview-blog')">KOPIUJ</button>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-3 flex-wrap">
+      <button class="btn btn-blue" onclick="liveGenBlog()">GENERUJ JSON-LD</button>
+      <button class="btn btn-green" onclick="downloadHTML('blog')">POBIERZ HTML</button>
+      <button class="btn btn-orange" onclick="downloadJSON('blog')">POBIERZ JSON</button>
+      <button class="btn btn-ghost" onclick="saveToLib('blog')">DODAJ DO EMULATORA</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PANEL 3: DOKUMENTACJA ===================== -->
+<div id="panel-docs" class="tab-panel">
+  <div class="section-title">Dokumentacja <span>Schema.org</span></div>
+  <div id="docs-list"></div>
+</div>
+
+<!-- ===================== PANEL 4: EMULATOR ===================== -->
+<div id="panel-emulator" class="tab-panel">
+  <div class="section-title">Emulator <span>Dynamiczny</span></div>
+
+  <div class="grid-2 mb-6">
+    <div>
+      <div class="card-title mb-3" style="font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;">Zapisane schematy</div>
+      <div id="emu-list">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--border);border-radius:6px;">
+          Brak zapisanych schematów.<br>Utwórz je w zakładce Budowniczy i kliknij "Dodaj do Emulatora".
+        </div>
+      </div>
+      <div class="mt-3 flex gap-3">
+        <button class="btn btn-blue" onclick="exportHead()">EKSPORTUJ KOMPLETNY &lt;HEAD&gt;</button>
+      </div>
+    </div>
+    <div>
+      <div class="card-title mb-3" style="font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;">Podgląd w Google (Rich Snippets)</div>
+      <div id="emu-preview" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:16px;">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;padding:20px;">
+          Wybierz schemat, aby zobaczyć podgląd
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card-title mb-3" style="font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;">Kompletny &lt;HEAD&gt; export</div>
+    <div class="relative">
+      <pre id="head-export" class="code-box" style="min-height:100px;"></pre>
+      <button class="copy-btn" onclick="copyEl('head-export')">KOPIUJ</button>
+    </div>
+  </div>
+</div>
+
+</div> <!-- /content -->
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let schemaLibrary = [];
+let activeMainTab = 'analiza';
+let activeSubTab = 'kat';
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+function switchMain(id) {
+  activeMainTab = id;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.main-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.main-tab');
+  const idx = ['analiza','budowniczy','docs','emulator'].indexOf(id);
+  if (tabs[idx]) tabs[idx].classList.add('active');
+  if (id === 'docs') renderDocs();
+  if (id === 'emulator') renderEmulator();
+}
+
+function switchSub(id) {
+  activeSubTab = id;
+  document.querySelectorAll('.sub-panel').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('sub-' + id).style.display = 'block';
+  const tabs = document.querySelectorAll('.sub-tab');
+  const idx = ['kat','prod','blog'].indexOf(id);
+  if (tabs[idx]) tabs[idx].classList.add('active');
+}
+
+// ============================================================
+// UTILITY
+// ============================================================
+function v(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+
+function buildBreadcrumbs(url) {
+  try {
+    const u = new URL(url);
+    const parts = u.pathname.split('/').filter(Boolean);
+    const items = [{ "@type": "ListItem", position: 1, name: "Home", item: u.origin }];
+    parts.forEach((p, i) => {
+      items.push({
+        "@type": "ListItem",
+        position: i + 2,
+        name: p.charAt(0).toUpperCase() + p.slice(1).replace(/-/g, ' '),
+        item: u.origin + '/' + parts.slice(0, i+1).join('/')
+      });
+    });
+    return { "@type": "BreadcrumbList", "itemListElement": items };
+  } catch(e) {
+    return { "@type": "BreadcrumbList", "itemListElement": [] };
+  }
+}
+
+function orgSchema() {
+  return { "@type": "Organization", "name": "Twoja Firma", "url": window.location.origin, "logo": { "@type": "ImageObject", "url": "https://twojastrona.pl/logo.png" }};
+}
+
+function toScriptTag(obj) {
+  return `<script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n<\/script>`;
+}
+
+function copyEl(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector(`[onclick="copyEl('${id}')"]`);
+    const orig = btn.textContent;
+    btn.textContent = 'SKOPIOWANO ✓';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+
+function validateField(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('ok', !!el.value);
+  el.classList.toggle('err', !el.value);
+}
+
+// ============================================================
+// CATEGORY GENERATOR
+// ============================================================
+function addCatRow() {
+  const tbody = document.getElementById('cat-tbody');
+  if (tbody.children.length >= 10) return;
+  const i = tbody.children.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="padding:4px 8px;font-family:var(--mono);font-size:10px;color:var(--muted);">${i}</td>
+    <td><input type="text" class="row-name" placeholder="Nazwa produktu" oninput="liveGen()"></td>
+    <td><input type="url" class="row-url" placeholder="https://" oninput="liveGen()"></td>
+    <td><input type="number" class="row-price" placeholder="1990" oninput="liveGen()"></td>
+    <td><input type="number" step="0.1" class="row-rate" placeholder="4.8" oninput="liveGen()"></td>
+    <td><input type="url" class="row-img" placeholder="https://..." oninput="liveGen()"></td>
+    <td><button onclick="this.closest('tr').remove();liveGen();" style="color:var(--accent);font-family:var(--mono);font-size:10px;font-weight:700;background:none;border:none;cursor:pointer;padding:4px 8px;">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function buildKatSchema() {
+  const url = v('cat-url');
+  const products = [];
+  document.querySelectorAll('#cat-tbody tr').forEach((tr, i) => {
+    const name = tr.querySelector('.row-name')?.value || '';
+    const purl = tr.querySelector('.row-url')?.value || '';
+    const price = tr.querySelector('.row-price')?.value || '';
+    const rate = tr.querySelector('.row-rate')?.value || '';
+    const img = tr.querySelector('.row-img')?.value || '';
+    const item = { "@type": "ListItem", position: i+1, item: { "@type": "Product", name, url: purl, image: img, offers: { "@type": "Offer", price, priceCurrency: "PLN", availability: "https://schema.org/InStock" } } };
+    if (rate) item.item.aggregateRating = { "@type": "AggregateRating", ratingValue: rate, reviewCount: 1 };
+    products.push(item);
+  });
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      orgSchema(),
+      buildBreadcrumbs(url),
+      {
+        "@type": "CollectionPage",
+        name: v('cat-title'),
+        url,
+        description: v('cat-desc'),
+        image: v('cat-img') ? [v('cat-img')] : undefined,
+        mainEntity: { "@type": "ItemList", numberOfItems: products.length, itemListElement: products }
+      }
+    ]
+  };
+}
+
+function liveGen() {
+  const schema = buildKatSchema();
+  document.getElementById('preview-kat').textContent = toScriptTag(schema);
+}
+
+// ============================================================
+// PRODUCT GENERATOR
+// ============================================================
+function buildProdSchema() {
+  const url = v('prod-url');
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      orgSchema(),
+      buildBreadcrumbs(url),
+      {
+        "@type": "Product",
+        name: v('prod-name'),
+        description: v('prod-desc'),
+        image: v('prod-img') ? [v('prod-img')] : undefined,
+        sku: v('prod-sku'),
+        brand: { "@type": "Brand", name: v('prod-brand') },
+        offers: {
+          "@type": "Offer",
+          url,
+          price: v('prod-price'),
+          priceCurrency: "PLN",
+          availability: `https://schema.org/${v('prod-avail') || 'InStock'}`
+        }
+      }
+    ]
+  };
+  if (v('prod-rate') && v('prod-count')) {
+    schema['@graph'][2].aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: parseFloat(v('prod-rate')),
+      reviewCount: parseInt(v('prod-count'))
+    };
+  }
+  return schema;
+}
+
+function liveGenProd() {
+  const schema = buildProdSchema();
+  document.getElementById('preview-prod').textContent = toScriptTag(schema);
+}
+
+// ============================================================
+// BLOG GENERATOR
+// ============================================================
+function buildBlogSchema() {
+  const url = v('blog-url');
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      orgSchema(),
+      buildBreadcrumbs(url),
+      {
+        "@type": "BlogPosting",
+        headline: v('blog-title'),
+        author: { "@type": "Person", name: v('blog-author') },
+        datePublished: v('blog-date'),
+        image: v('blog-img') ? [v('blog-img')] : undefined,
+        description: v('blog-desc'),
+        wordCount: parseInt(v('blog-words')) || undefined,
+        url,
+        publisher: {
+          "@type": "Organization",
+          name: v('blog-pub') || 'Twoja Firma',
+          logo: { "@type": "ImageObject", url: v('blog-logo') || 'https://twojastrona.pl/logo.png' }
+        }
+      }
+    ]
+  };
+}
+
+function liveGenBlog() {
+  const schema = buildBlogSchema();
+  document.getElementById('preview-blog').textContent = toScriptTag(schema);
+}
+
+// ============================================================
+// DOWNLOAD
+// ============================================================
+function getSchemaByTab(type) {
+  if (type === 'kat') return buildKatSchema();
+  if (type === 'prod') return buildProdSchema();
+  if (type === 'blog') return buildBlogSchema();
+}
+
+function downloadHTML(type) {
+  const schema = getSchemaByTab(type);
+  const tag = toScriptTag(schema);
+  const html = `<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="UTF-8">\n<title>Schema.org Export</title>\n${tag}\n</head>\n<body>\n<!-- Schema.org export by SchemArchitect v40 -->\n</body>\n</html>`;
+  const a = document.createElement('a');
+  a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+  a.download = `schema-${type}.html`;
+  a.click();
+}
+
+function downloadJSON(type) {
+  const schema = getSchemaByTab(type);
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(schema, null, 2));
+  a.download = `schema-${type}.jsonld`;
+  a.click();
+}
+
+// ============================================================
+// SAVE TO LIBRARY
+// ============================================================
+function saveToLib(type) {
+  const schema = getSchemaByTab(type);
+  const labels = { kat: 'CollectionPage', prod: 'Product', blog: 'BlogPosting' };
+  const urls = { kat: v('cat-url'), prod: v('prod-url'), blog: v('blog-url') };
+  const names = { kat: v('cat-title'), prod: v('prod-name'), blog: v('blog-title') };
+  schemaLibrary.push({
+    id: Date.now(),
+    type: labels[type],
+    rawType: type,
+    url: urls[type],
+    name: names[type] || labels[type],
+    schema,
+    active: true
+  });
+  alert(`✓ Schemat "${names[type] || labels[type]}" dodany do Emulatora!`);
+}
+
+// ============================================================
+// ANALYSIS
+// ============================================================
+const RECOMMENDED_TYPES = ['Product','CollectionPage','BlogPosting','Organization','BreadcrumbList','AggregateRating','ItemList','Person'];
+const RECOMMENDATIONS_BY_TYPE = {
+  'Product': ['BreadcrumbList', 'AggregateRating', 'Organization'],
+  'CollectionPage': ['BreadcrumbList', 'ItemList', 'Organization'],
+  'BlogPosting': ['BreadcrumbList', 'Person', 'Organization'],
+  'Organization': [],
+};
+
+async function analyzeURL() {
+  const url = v('ana-url').trim();
+  if (!url) { alert('Wpisz URL!'); return; }
+
+  const statusEl = document.getElementById('ana-status');
+  statusEl.innerHTML = '<span class="loading"><span></span><span></span><span></span></span> Pobieranie strony...';
+
+  const resultsDiv = document.getElementById('ana-results');
+  resultsDiv.style.display = 'none';
+
+  const proxies = [
+    `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+    `https://corsproxy.io/?${encodeURIComponent(url)}`
+  ];
+
+  let html = null;
+  for (const proxy of proxies) {
+    try {
+      statusEl.innerHTML = `<span class="loading"><span></span><span></span><span></span></span> Próba proxy: ${proxy.split('?')[0]}...`;
+      const resp = await fetch(proxy, { signal: AbortSignal.timeout(8000) });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      html = data.contents || data;
+      if (typeof html === 'string' && html.length > 100) break;
+      html = null;
+    } catch (e) { html = null; }
+  }
+
+  if (!html) {
+    statusEl.innerHTML = `<span class="status status-err">❌ Nie można pobrać strony — sprawdź URL lub spróbuj później</span>`;
+    // Still show analysis tools with mock
+    showMockAnalysis(url);
+    return;
+  }
+
+  statusEl.innerHTML = `<span class="status status-ok">✓ Strona pobrana (${(html.length/1024).toFixed(1)} KB)</span>`;
+  parseAndAnalyze(html, url);
+}
+
+function parseAndAnalyze(html, pageUrl) {
+  // Extract all JSON-LD blocks
+  const found = [];
+  const regex = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  while ((match = regex.exec(html)) !== null) {
+    try {
+      const parsed = JSON.parse(match[1].trim());
+      found.push(parsed);
+    } catch(e) {}
+  }
+
+  // Flatten all @type values
+  const foundTypes = new Set();
+  const errors = [];
+
+  function extractTypes(obj, path = '') {
+    if (!obj || typeof obj !== 'object') return;
+    if (obj['@type']) {
+      const t = Array.isArray(obj['@type']) ? obj['@type'] : [obj['@type']];
+      t.forEach(type => {
+        foundTypes.add(type);
+        // Validate required fields
+        validateSchemaObj(obj, type, path, errors);
+      });
+    }
+    if (obj['@graph']) obj['@graph'].forEach((item, i) => extractTypes(item, `@graph[${i}]`));
+    Object.keys(obj).forEach(k => {
+      if (k !== '@graph' && typeof obj[k] === 'object') extractTypes(obj[k], path + '.' + k);
+    });
+  }
+
+  found.forEach((f, i) => extractTypes(f, `block[${i}]`));
+
+  if (found.length === 0) {
+    errors.push('Nie znaleziono żadnych tagów JSON-LD na stronie');
+    foundTypes.add('(brak)');
+  }
+
+  // Determine missing
+  const missing = RECOMMENDED_TYPES.filter(t => !foundTypes.has(t) && t !== 'AggregateRating' && t !== 'Person');
+
+  // Additional context-based recommendations
+  const pageUrlL = pageUrl.toLowerCase();
+  const contextMissing = [];
+  if ((pageUrlL.includes('kategori') || pageUrlL.includes('category')) && !foundTypes.has('CollectionPage')) contextMissing.push('CollectionPage');
+  if ((pageUrlL.includes('produkt') || pageUrlL.includes('product')) && !foundTypes.has('Product')) contextMissing.push('Product');
+  if ((pageUrlL.includes('blog') || pageUrlL.includes('artykul') || pageUrlL.includes('post')) && !foundTypes.has('BlogPosting')) contextMissing.push('BlogPosting');
+
+  renderAnalysis(foundTypes, missing, contextMissing, errors, pageUrl, found);
+}
+
+function validateSchemaObj(obj, type, path, errors) {
+  const required = {
+    'Product': ['name', 'image'],
+    'Offer': ['price', 'priceCurrency'],
+    'BlogPosting': ['headline', 'author', 'datePublished'],
+    'CollectionPage': ['name', 'url'],
+    'Organization': ['name'],
+    'AggregateRating': ['ratingValue', 'reviewCount'],
+  };
+  if (required[type]) {
+    required[type].forEach(field => {
+      if (!obj[field]) errors.push(`[${type}${path}] Brakuje wymaganego pola: "${field}"`);
+    });
+  }
+}
+
+function renderAnalysis(foundTypes, missing, contextMissing, errors, url, rawFound) {
+  const resultsDiv = document.getElementById('ana-results');
+  resultsDiv.style.display = 'block';
+
+  // Found
+  const foundChips = document.getElementById('found-chips');
+  foundChips.innerHTML = '';
+  foundTypes.forEach(t => {
+    foundChips.innerHTML += `<span class="schema-chip chip-ok">✓ ${t}</span>`;
+  });
+
+  // Missing
+  const missingChips = document.getElementById('missing-chips');
+  missingChips.innerHTML = '';
+  const allMissing = [...new Set([...missing, ...contextMissing])];
+  if (allMissing.length === 0) {
+    missingChips.innerHTML = `<span class="schema-chip chip-ok">✓ Wszystkie zalecane typy są obecne!</span>`;
+  } else {
+    allMissing.forEach(t => {
+      missingChips.innerHTML += `<span class="schema-chip chip-miss">❌ ${t}</span>`;
+    });
+  }
+
+  // Errors
+  const errList = document.getElementById('errors-list');
+  if (errors.length === 0) {
+    errList.innerHTML = `<span class="status status-ok">✓ Brak błędów walidacji</span>`;
+  } else {
+    errList.innerHTML = errors.map(e => `<div style="color:var(--accent);margin-bottom:4px;">❌ ${e}</div>`).join('');
+  }
+
+  // Propose fixes
+  const fixes = [];
+  if (!foundTypes.has('BreadcrumbList')) fixes.push(buildBreadcrumbs(url));
+  if (!foundTypes.has('Organization')) fixes.push(orgSchema());
+  if (!foundTypes.has('CollectionPage') && contextMissing.includes('CollectionPage')) {
+    fixes.push({
+      "@type": "CollectionPage",
+      "name": "Uzupełnij: Nazwa kategorii",
+      "url": url,
+      "description": "Uzupełnij: Opis kategorii",
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 0,
+        "itemListElement": []
+      }
+    });
+  }
+
+  const fixSchema = { "@context": "https://schema.org", "@graph": fixes };
+  document.getElementById('ana-fix-code').textContent = fixes.length > 0
+    ? toScriptTag(fixSchema)
+    : '// ✓ Nie wykryto brakujących schematów do dodania.';
+}
+
+function showMockAnalysis(url) {
+  const resultsDiv = document.getElementById('ana-results');
+  resultsDiv.style.display = 'block';
+  document.getElementById('found-chips').innerHTML = `<span class="schema-chip chip-warn">⚠ Nie udało się pobrać strony</span>`;
+  document.getElementById('missing-chips').innerHTML = `<span class="schema-chip chip-miss">❌ BreadcrumbList</span><span class="schema-chip chip-miss">❌ Organization</span>`;
+  document.getElementById('errors-list').innerHTML = `<div style="color:var(--accent2);">⚠ Strona niedostępna przez CORS lub proxy. Sprawdź URL lub spróbuj ze strony z włączonym dostępem CORS.</div>`;
+  const fixes = [buildBreadcrumbs(url), orgSchema()];
+  document.getElementById('ana-fix-code').textContent = toScriptTag({ "@context": "https://schema.org", "@graph": fixes });
+}
+
+// ============================================================
+// DOCUMENTATION
+// ============================================================
+const SCHEMA_DOCS = [
+  {
+    type: 'CollectionPage',
+    icon: '🗂',
+    desc: 'Używany dla stron kategorii produktów. Informuje Google, że strona to lista elementów (produktów). Umożliwia wyświetlanie karuzeli produktów w wynikach wyszukiwania.',
+    required: ['name','url','description'],
+    optional: ['image','mainEntity','breadcrumb'],
+    example: { "@context": "https://schema.org", "@type": "CollectionPage", "name": "Rowery Górskie", "url": "https://sklep.pl/rowery", "description": "Najlepsze rowery górskie w sklepie", "mainEntity": { "@type": "ItemList", "numberOfItems": 10, "itemListElement": [] } }
+  },
+  {
+    type: 'Product',
+    icon: '📦',
+    desc: 'Schemat dla pojedynczego produktu. Umożliwia wyświetlanie rich snippets z ceną, dostępnością i ocenami gwiazdkowymi bezpośrednio w wynikach Google.',
+    required: ['name','image','offers'],
+    optional: ['brand','sku','description','aggregateRating','review'],
+    example: { "@context": "https://schema.org", "@type": "Product", "name": "Giant X1 29er", "image": ["https://sklep.pl/img/x1.jpg"], "sku": "GNT-X1-2026", "brand": { "@type": "Brand", "name": "Giant" }, "offers": { "@type": "Offer", "price": "2490", "priceCurrency": "PLN", "availability": "https://schema.org/InStock" }, "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "120" } }
+  },
+  {
+    type: 'BlogPosting',
+    icon: '✍️',
+    desc: 'Oznacza wpisy blogowe i artykuły. Google może wyświetlić datę, autora oraz obraz w wynikach. Ważny dla Google News i karuzeli artykułów.',
+    required: ['headline','author','datePublished'],
+    optional: ['image','description','wordCount','publisher','url'],
+    example: { "@context": "https://schema.org", "@type": "BlogPosting", "headline": "Jak wybrać rower górski?", "author": { "@type": "Person", "name": "Jan Kowalski" }, "datePublished": "2026-01-15", "description": "Poradnik zakupu roweru MTB", "wordCount": 1500 }
+  },
+  {
+    type: 'Organization',
+    icon: '🏢',
+    desc: 'Opisuje firmę lub organizację. Kluczowy dla panelu wiedzy Google (Knowledge Panel). Zawiera nazwę, logo, URL i dane kontaktowe.',
+    required: ['name','url'],
+    optional: ['logo','contactPoint','sameAs','address','telephone'],
+    example: { "@context": "https://schema.org", "@type": "Organization", "name": "Sklep Rowerowy", "url": "https://sklep.pl", "logo": { "@type": "ImageObject", "url": "https://sklep.pl/logo.png" }, "telephone": "+48 123 456 789" }
+  },
+  {
+    type: 'BreadcrumbList',
+    icon: '🍞',
+    desc: 'Nawigacja okruszkowa. Google wyświetla ją bezpośrednio pod tytułem w wynikach, co zwiększa CTR. Zawsze dodawaj do każdej podstrony.',
+    required: ['itemListElement'],
+    optional: [],
+    example: { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{ "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sklep.pl" }, { "@type": "ListItem", "position": 2, "name": "Rowery", "item": "https://sklep.pl/rowery" }] }
+  },
+  {
+    type: 'AggregateRating',
+    icon: '⭐',
+    desc: 'Zbiorcza ocena produktu/firmy. Wyświetla gwiazdki w wynikach Google. Musi być zagnieżdżony w Product lub Organization. Wymaga reviewCount > 0.',
+    required: ['ratingValue','reviewCount'],
+    optional: ['bestRating','worstRating','ratingCount'],
+    example: { "@context": "https://schema.org", "@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "120", "bestRating": "5", "worstRating": "1" }
+  },
+  {
+    type: 'ItemList',
+    icon: '📋',
+    desc: 'Lista elementów używana w CollectionPage. Zawiera pozycje ItemListElement z numerem porządkowym, URL i opisem każdego produktu/artykułu.',
+    required: ['itemListElement'],
+    optional: ['numberOfItems','name','description'],
+    example: { "@context": "https://schema.org", "@type": "ItemList", "numberOfItems": 2, "itemListElement": [{ "@type": "ListItem", "position": 1, "item": { "@type": "Product", "name": "Produkt A", "url": "https://sklep.pl/a" } }] }
+  }
+];
+
+function renderDocs() {
+  const container = document.getElementById('docs-list');
+  container.innerHTML = SCHEMA_DOCS.map((doc, i) => `
+    <div class="doc-item" onclick="toggleDoc(${i})" id="doc-${i}">
+      <h3>
+        <span>${doc.icon} ${doc.type}</span>
+        <span style="font-size:10px;color:var(--muted);" id="doc-arrow-${i}">▼ ROZWIŃ</span>
+      </h3>
+      <p>${doc.desc}</p>
+      <div class="doc-fields" id="doc-fields-${i}" onclick="event.stopPropagation()">
+        <div class="grid-2 mb-3">
+          <div>
+            <div class="field-req mb-2">● WYMAGANE POLA:</div>
+            <div class="field-list">
+              ${doc.required.map(f => `<div><label class="field-req">▸ ${f}</label><input type="text" id="doc-${i}-${f}" placeholder="${f}" oninput="buildDocSchema(${i})"></div>`).join('')}
+            </div>
+          </div>
+          <div>
+            <div class="field-opt mb-2">● OPCJONALNE POLA:</div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--muted);line-height:2;">
+              ${doc.optional.map(f => `<span style="margin-right:12px;">${f}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:16px;">
+          <div>
+            <div style="font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Przykład JSON-LD:</div>
+            <div class="relative">
+              <pre class="code-box" id="doc-example-${i}" style="font-size:10px;min-height:100px;">${JSON.stringify(doc.example, null, 2)}</pre>
+              <button class="copy-btn" onclick="copyEl('doc-example-${i}')">KOPIUJ</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Zbudowany schemat:</div>
+            <div class="relative">
+              <pre class="code-box" id="doc-built-${i}" style="font-size:10px;min-height:100px;">// Wypełnij pola wymagane...</pre>
+              <button class="copy-btn" onclick="copyEl('doc-built-${i}')">KOPIUJ</button>
+            </div>
+            <div class="flex gap-3 mt-3">
+              <button class="btn btn-blue" onclick="buildDocSchema(${i});event.stopPropagation()">ZBUDUJ SCHEMA</button>
+              <button class="btn btn-ghost" onclick="addDocToLib(${i});event.stopPropagation()">DODAJ DO EMULATORA</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleDoc(i) {
+  const item = document.getElementById('doc-' + i);
+  const arrow = document.getElementById('doc-arrow-' + i);
+  item.classList.toggle('open');
+  arrow.textContent = item.classList.contains('open') ? '▲ ZWIŃ' : '▼ ROZWIŃ';
+}
+
+function buildDocSchema(i) {
+  const doc = SCHEMA_DOCS[i];
+  const obj = { "@context": "https://schema.org", "@type": doc.type };
+  doc.required.forEach(f => {
+    const val = document.getElementById(`doc-${i}-${f}`)?.value;
+    if (val) obj[f] = val;
+  });
+  document.getElementById(`doc-built-${i}`).textContent = JSON.stringify(obj, null, 2);
+}
+
+function addDocToLib(i) {
+  const code = document.getElementById(`doc-built-${i}`).textContent;
+  try {
+    const schema = JSON.parse(code);
+    schemaLibrary.push({ id: Date.now(), type: SCHEMA_DOCS[i].type, rawType: 'doc', name: SCHEMA_DOCS[i].type, schema, active: true });
+    alert(`✓ ${SCHEMA_DOCS[i].type} dodany do Emulatora!`);
+  } catch(e) { alert('Wypełnij najpierw pola wymagane!'); }
+}
+
+// ============================================================
+// EMULATOR
+// ============================================================
+function renderEmulator() {
+  const listEl = document.getElementById('emu-list');
+  if (schemaLibrary.length === 0) {
+    listEl.innerHTML = `<div style="font-family:var(--mono);font-size:11px;color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--border);border-radius:6px;">Brak zapisanych schematów.<br>Utwórz je w zakładce Budowniczy i kliknij "Dodaj do Emulatora".</div>`;
+    document.getElementById('emu-preview').innerHTML = `<div style="font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;padding:20px;">Brak schematów do podglądu</div>`;
+    return;
+  }
+  listEl.innerHTML = schemaLibrary.map((item, i) => `
+    <div class="emu-card">
+      <div style="flex:1;">
+        <div style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent3);">${item.type}</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px;">${item.name || item.url || '—'}</div>
+      </div>
+      <button class="btn btn-ghost" style="padding:6px 12px;font-size:9px;" onclick="previewEmu(${i})">PODGLĄD</button>
+      <div class="toggle ${item.active ? 'on' : ''}" onclick="toggleEmu(${i})" title="${item.active ? 'Włączony' : 'Wyłączony'}"></div>
+      <button onclick="removeEmu(${i})" style="color:var(--accent);font-family:var(--mono);font-size:10px;background:none;border:none;cursor:pointer;padding:4px 8px;">✕</button>
+    </div>
+  `).join('');
+  updateHeadExport();
+}
+
+function toggleEmu(i) {
+  schemaLibrary[i].active = !schemaLibrary[i].active;
+  renderEmulator();
+}
+
+function removeEmu(i) {
+  schemaLibrary.splice(i, 1);
+  renderEmulator();
+}
+
+function previewEmu(i) {
+  const item = schemaLibrary[i];
+  const schema = item.schema;
+  const graph = schema['@graph'] || [schema];
+
+  let html = '';
+  graph.forEach(node => {
+    if (!node['@type']) return;
+    const type = node['@type'];
+
+    if (type === 'Product') {
+      const rating = node.aggregateRating;
+      const offer = node.offers;
+      const stars = rating ? '★'.repeat(Math.round(parseFloat(rating.ratingValue))) + '☆'.repeat(5-Math.round(parseFloat(rating.ratingValue))) : '';
+      html += `
+        <div style="margin-bottom:16px;">
+          <div style="font-size:10px;color:#5f6368;font-family:Arial;margin-bottom:2px;">rich snippet — PRODUKT</div>
+          <div class="google-preview">
+            <div class="gp-crumbs"><span>Sklep.pl</span> › Kategoria › ${node.name || 'Produkt'}</div>
+            <div class="gp-title">${node.name || 'Nazwa Produktu'} — Sklep.pl</div>
+            ${rating ? `<div><span class="gp-stars">${stars}</span> <span style="font-size:13px;">${rating.ratingValue} (${rating.reviewCount} opinii)</span></div>` : ''}
+            ${offer ? `<div class="gp-price">${offer.price ? offer.price + ' ' + (offer.priceCurrency||'PLN') : ''} · ${offer.availability?.split('/').pop() || 'InStock'}</div>` : ''}
+            <div class="gp-desc">${node.description || 'Opis produktu pojawi się tutaj...'}</div>
+          </div>
+        </div>`;
+    }
+    if (type === 'CollectionPage') {
+      const items = node.mainEntity?.itemListElement || [];
+      html += `
+        <div style="margin-bottom:16px;">
+          <div style="font-size:10px;color:#5f6368;font-family:Arial;margin-bottom:8px;">rich snippet — KATEGORIA (karuzela produktów)</div>
+          <div class="google-preview">
+            <div class="gp-crumbs"><span>Sklep.pl</span> › ${node.name || 'Kategoria'}</div>
+            <div class="gp-title">${node.name || 'Kategoria'} — Sklep.pl</div>
+            <div class="gp-desc">${node.description || 'Opis kategorii...'}</div>
+          </div>
+          ${items.length > 0 ? `
+          <div style="margin-top:8px;">
+            <div style="font-size:10px;color:#5f6368;font-family:Arial;margin-bottom:6px;">karuzela produktów:</div>
+            <div class="carousel">
+              ${items.slice(0,5).map(p => `
+                <div class="carousel-item">
+                  <div class="carousel-item-img">${p.item?.image ? `<img src="${p.item.image}" style="width:100%;height:100%;object-fit:cover;border-radius:4px;" onerror="this.style.display='none'">` : '🖼'}</div>
+                  <div class="carousel-item-name">${p.item?.name || 'Produkt'}</div>
+                  ${p.item?.offers?.price ? `<div class="carousel-item-price">${p.item.offers.price} PLN</div>` : ''}
+                  ${p.item?.aggregateRating ? `<div class="carousel-item-stars">★ ${p.item.aggregateRating.ratingValue}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>` : ''}
+        </div>`;
+    }
+    if (type === 'BlogPosting') {
+      html += `
+        <div style="margin-bottom:16px;">
+          <div style="font-size:10px;color:#5f6368;font-family:Arial;margin-bottom:2px;">rich snippet — ARTYKUŁ</div>
+          <div class="google-preview">
+            <div class="gp-crumbs"><span>Blog.pl</span> › Artykuły</div>
+            <div class="gp-title">${node.headline || 'Tytuł artykułu'}</div>
+            <div style="font-size:12px;color:#70757a;margin-bottom:4px;">${node.datePublished || ''} · ${node.author?.name || 'Autor'} · ${node.wordCount ? node.wordCount + ' słów' : ''}</div>
+            <div class="gp-desc">${node.description || 'Opis artykułu...'}</div>
+          </div>
+        </div>`;
+    }
+    if (type === 'BreadcrumbList') {
+      const items = node.itemListElement || [];
+      html += `
+        <div style="margin-bottom:12px;">
+          <div style="font-size:10px;color:#5f6368;font-family:Arial;margin-bottom:4px;">breadcrumb w Google:</div>
+          <div style="font-family:Arial;font-size:13px;color:#4d5156;">
+            ${items.map((it, i) => `<span style="color:${i === items.length-1 ? '#202124' : '#1a0dab'}">${it.name}</span>${i < items.length-1 ? ' › ' : ''}`).join('')}
+          </div>
+        </div>`;
+    }
+  });
+
+  if (!html) html = `<div style="font-family:var(--mono);font-size:11px;color:var(--muted);padding:20px;text-align:center;">Brak podglądu dla tego typu schematu</div>`;
+  document.getElementById('emu-preview').innerHTML = html;
+}
+
+function updateHeadExport() {
+  const active = schemaLibrary.filter(s => s.active);
+  if (active.length === 0) {
+    document.getElementById('head-export').textContent = '<!-- Brak aktywnych schematów -->';
+    return;
+  }
+  const tags = active.map(s => toScriptTag(s.schema)).join('\n\n');
+  document.getElementById('head-export').textContent = `<!-- SchemArchitect v40 — Schema.org Export -->\n${tags}`;
+}
+
+function exportHead() {
+  updateHeadExport();
+  const code = document.getElementById('head-export').textContent;
+  navigator.clipboard.writeText(code).then(() => alert('✓ Kompletny <head> skopiowany do schowka!'));
+}
+
+// ============================================================
+// INIT
+// ============================================================
+addCatRow();
+addCatRow();
+liveGen();
+liveGenProd();
+liveGenBlog();
+</script>
+</body>
+</html>
